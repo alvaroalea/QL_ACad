@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 # Copyright (C) 2026 Alvaro Alea
 """
-test_cad.py [--update] - CAD.68K in the emulator (after make cad)
+test_cad.py [--update] - CAD.68K in the emulator (make test)
 
 Each *.SCR (here and in samples) is run as a SCRIPT in a new drawing, and what SAVE writes is
 compared with the *.DXF next to it (--update writes them: look at the changes!). Then a DWG
@@ -16,8 +16,9 @@ import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CAD = os.path.dirname(HERE)
-TOP = os.path.dirname(os.path.dirname(CAD))
-OUT = os.path.join(TOP, 'build', 'cad')
+sys.path.insert(0, os.path.join(CAD, 'tools'))
+from cpm68k import OUT, TOP  # noqa: E402
+
 ROM = os.environ.get('QLROM', os.path.expanduser('~/kicad/QL_Ordago/ref/Minerva_1.98a1.bin'))
 DISK = os.path.join(TOP, 'tools', 'cpmdisk.py')
 

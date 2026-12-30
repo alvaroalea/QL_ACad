@@ -1,5 +1,7 @@
 # CAD: pendiente
 
+`gem/`, `src/gem.s` y `build/sqlux-fix` son de [QL_CPM68K](https://github.com/alvaroalea/QL_CPM68K).
+
 ## 1. Dibujar todo con GSX
 
 Hecho: el CAD solo dibuja con GSX y no tiene ninguna dirección de la pantalla. Al arrancar

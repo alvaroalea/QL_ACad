@@ -2,10 +2,11 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 # Copyright (C) 2026 Alvaro Alea
 """
-build.py - CAD.68K and its CP/M disk (B:), build/cad/cad.img
+build.py - CAD.68K and its CP/M disk (B:), build/cad.img (in QL_CPM68K, build/cad/cad.img)
 
-The program is C (c68) and 68000 (vasm), built with gem/tools/mkgem.py. The mouse
-drivers are the ones of GEM (gem/src/mouse). Everything in samples/ goes to the disk.
+The program is C (c68) and 68000 (vasm), built with gem/tools/mkgem.py of QL_CPM68K
+(cpm68k.py finds it). The mouse drivers are the ones of GEM (gem/src/mouse).
+Everything in samples/ goes to the disk.
 """
 import math
 import os
@@ -14,12 +15,12 @@ import shutil
 import subprocess
 import sys
 
+from cpm68k import OUT, TOP
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 CAD = os.path.dirname(HERE)
-TOP = os.path.dirname(os.path.dirname(CAD))
 SRC = os.path.join(CAD, 'src')
 GEM = os.path.join(TOP, 'gem')
-OUT = os.path.join(TOP, 'build', 'cad')
 sys.path.insert(0, os.path.join(GEM, 'tools'))
 import cpmprg  # noqa: E402
 import mkfnt  # noqa: E402

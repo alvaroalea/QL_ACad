@@ -1,18 +1,32 @@
 # CAD.68K: dibujo 2D al estilo de AutoCAD Release 10
 
 Programa de dibujo para CP/M-68K en el Sinclair QL, en C con las partes críticas en
-ensamblador. Dibuja con el GSX-68K del BIOS y usa los controladores de ratón de GEM
-(`gem/src/mouse`). Los comandos, sus preguntas y sus opciones son los de AutoCAD 10,
-en inglés. No es código de Autodesk ni tiene relación con esa empresa.
+ensamblador. Dibuja con el GSX-68K del BIOS y usa los controladores de ratón de GEM.
+Los comandos, sus preguntas y sus opciones son los de AutoCAD 10, en inglés. No es código de Autodesk ni tiene relación con esa empresa.
 
-    make cad                              # build/cad/cad.img, un disco para B:
-    python3 extras/cad/test/test_cad.py   # pruebas en el emulador
+## Compilar
+
+Hace falta [QL_CPM68K](https://github.com/alvaroalea/QL_CPM68K), de donde salen el sistema, las
+herramientas, `libgem`, los controladores de ratón (`gem/src/mouse`) y el emulador; y lo que él
+necesita: `qcc` (xtc68) y `vasmm68k_mot`. Se busca al lado de este proyecto, en `../QL_CPM68K`;
+si está en otro sitio, se dice con la variable `CPM68K`.
+
+    make                        # build/cad.img, un disco para B:
+    make test                   # pruebas en el emulador (compila antes QL_CPM68K)
+    make CPM68K=~/otro/sitio
+
+Las pruebas necesitan una ROM Minerva, en la variable `QLROM`.
+
+QL_CPM68K lleva una copia de este proyecto en `extras/cad` (`git subtree`). Allí se compila con
+`make cad`, que deja el disco en `build/cad/cad.img`. Los cambios se hacen aquí.
+
+## Arrancar
 
     B:
     CAD              menú principal
     CAD COLUMBIA     abre COLUMBIA.DXF o, si no existe, COLUMBIA.DWG
 
-Hace falta arrancar con el `build/cpm68k_boot.img` actual (`make cad` lo hace también): con un
+Hace falta arrancar con el `build/cpm68k_boot.img` actual de QL_CPM68K: con un
 BIOS anterior a los controladores de ratón cargables sale *CAD needs a newer BIOS*. No funciona
 dentro de GEM. Si al arrancar hay otro ratón que no sea el QIMI, se copia su
 controlador una vez: `PIP B:MOUSE.SYS=B:SER1MICR.MOU` (también `QIMSI`, `SER2MICR`,
@@ -117,3 +131,7 @@ DWG, 34 como DXF y 11 en redibujarse entero.
 - Letras: *The Hershey Fonts were originally created by Dr. A. V. Hershey while working at the
   U. S. National Bureau of Standards*, en el formato JHF de
   [hershey-fonts](https://github.com/kamalmostafa/hershey-fonts). `tools/mkshx.py` las pasa a SHX.
+
+## Licencia
+
+**GNU GPL v2 o posterior** (ver [`LICENSE`](LICENSE)). Las letras conservan la suya (arriba).
