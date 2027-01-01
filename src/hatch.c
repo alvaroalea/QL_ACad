@@ -580,7 +580,7 @@ static void h_join(ENT *e, HLOOP *l)
         bcopy_((char *) p, (char *) l->p, l->n * 16L);
         d = p + 2L * l->n;
         d[0] = l->p[0]; d[1] = l->p[1];
-        d[2] = p[-2]; d[3] = p[-1];
+        d[2] = *(double *) ((long) p - 16L); d[3] = *(double *) ((long) p - 8L);        /* p[-2], p[-1]: see edit.c */
         e->a = n + l->n + 2;
         e->c = 1;
 }

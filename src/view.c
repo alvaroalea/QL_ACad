@@ -56,6 +56,7 @@ int wx1, wy0, wy1;
 int cw, chh, tcols, trows, cmdy, menx, menn;
 static int minch;               /* lowest letter, coordinates of GSX */
 static int fnum = 1;            /* the font of the drawing screen */
+static int fbig;                /* the one of the console is in use */
 static int base1, gtcol;        /* from the top of the cell to the base line */
 static int fnt[512];
 
@@ -81,6 +82,7 @@ void v_font(int big)
 {
         int n = big ? 1 : fnum, h;
 
+        fbig = big;
         go[0] = 0;
         gsx1(21, n);
         if (go[0] != n) fnum = 1;
@@ -108,7 +110,7 @@ void v_layout()
  * nothing: hascopy = 0, and the screen is drawn again when it is needed */
 typedef struct { long addr; int w, h, wdw, std, planes, r[3]; } MFDB;
 static MFDB mscr, mmem;                 /* the screen; its copy */
-static int hascopy, planes;
+static int hascopy, planes;             /* 2 = only from the screen to the screen (minix.c) */
 static void gpts(int *p, int n);
 
 static void cpy(MFDB *from, MFDB *to, int x0, int y0, int x1, int y1, int dy)
@@ -130,7 +132,7 @@ static long savesize()
 {
         long n = (long) ((scrw + 15) >> 4) * 2 * planes * scrh;
 
-        return hascopy && n <= 32768L && memtop - memlo >= 180000L ? n : 0;
+        return hascopy == 1 && n <= 32768L && memtop - memlo >= 180000L ? n : 0;
 }
 
 int s_save()
@@ -156,19 +158,20 @@ static void what_gsx()
         gsx1(32, gwm = 1);
         mmem.addr = (long) t;                   /* 16 pixels of the screen, black */
         mmem.w = 16; mmem.h = mmem.wdw = 1;
-        hascopy = 0;                            /* (as many planes as it takes) */
+        hascopy = go[0] = 0;                    /* (as many planes as it takes) */
         for (planes = 4; planes; planes--) {
                 for (i = 0; i < 16; i++) t[i] = 0x5A5A;
                 mscr.planes = mmem.planes = planes;
                 cpy(&mscr, &mmem, 0, 0, 15, 0, 0);
                 if (t[0] != 0x5A5A) { hascopy = 1; break; }
         }
+        if (!hascopy && go[0] == 2) hascopy = 2;
         mmem.addr = 0;
         mmem.w = scrw; mmem.h = scrh; mmem.wdw = (scrw + 15) >> 4;
 }
 
 /* open workstation: the screen in black */
-void v_open()
+static void wopen()
 {
         int i;
 
@@ -177,6 +180,26 @@ void v_open()
         scrw = go[0] + 1; scrh = go[1] + 1;
         asp = (double) go[3] / (double) go[4];
         minch = gq[1];
+}
+
+/* the screen is a window, and it has another size: the same drawing in it. The list is no longer good */
+void v_size()
+{
+        int b = fbig;
+        double w = WX1 - WX0, h = WY1 - WY0;
+
+        wopen();
+        v_font(0);
+        v_layout();
+        vsc *= dmin((WX1 - WX0) / w, (WY1 - WY0) / h);
+        v_set();
+        dlok = 0;
+        if (b) v_font(1);
+}
+
+void v_open()
+{
+        wopen();
         loadfnt();
         what_gsx();
         gsx1(18, 1);

@@ -1107,6 +1107,7 @@ void c_help()
         pr("\nPoints: x,y  @dx,dy  @dist<angle  @ (the last one)   or END MID CEN NOD QUA INT INS PER TAN NEA,");
         pr("\nand then the mouse: left button = pick, right = ENTER.  Cursor keys + ENTER also pick.");
         pr("\nF1 text/drawing  F2 coordinates  F3 grid  F4 ortho  F5 snap  ^C or ESC cancel  ENTER repeats");
+        pr("\n(or ^T, ^D, ^G, ^O, ^B)");
 }
 
 static char lastcmd[14];
@@ -1169,7 +1170,7 @@ static void mainmenu()
 
         for (;;) {
                 cancelled = 0;
-                pr("\n\n\n\n    Alea's C A D  -  2D drawing for the Sinclair QL (%s edition)\n      (C) 2026 Alvaro Alea.\n\nMain Menu\n", sys_os);
+                pr("\n\n\n\n    Alea's C A D  -  2D drawing for the Sinclair QL (%s%s)\n      (C) 2026 Alvaro Alea.\n\nMain Menu\n", sys_os, COLS > 70 ? " edition" : "");
                 pr("\n    0.  Exit\n    1.  Begin a NEW drawing\n    2.  Edit an EXISTING drawing");
                 pr("\n    6.  File Utilities\n");
                 k = -1;

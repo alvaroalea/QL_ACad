@@ -384,7 +384,7 @@ static ENT *og_piece(ENT *e, double u0, double u1)
                 s->w0 = v->w0 + w * f0; s->w1 = v->w0 + w * f1;
                 if (v->bu != 0.0 && f1 - f0 < 1.0) s->bu = tan((f1 - f0) * atan(v->bu));
         }
-        *s = s[-1];
+        *s = *(VERT *) ((long) s - (long) sizeof(VERT));       /* (GCC with int of 16 bits spoils s[-1]) */
         s->bu = 0.0;
         w = u1 > og_n ? u1 - og_n : u1;
         og_pt(e, w, q);

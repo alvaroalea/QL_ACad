@@ -71,7 +71,7 @@ void u_puts(char *s)
 
         for (; *s; s++) {
                 if (*s == '\n') { newline(); nl = 1; continue; }
-                if (hcol == COLS) { newline(); nl = 1; }
+                if (hcol >= COLS) { newline(); nl = 1; }
                 l = hline(0);
                 if (*s == '\t') { do l[hcol++] = ' '; while (hcol < 20); l[hcol] = 0; continue; }
                 l[hcol++] = *s;
@@ -472,6 +472,22 @@ static void toggle(int *v, char *n)
         u_status();
 }
 
+/* the window has another size, or something was over it */
+int winch;
+static void newsize()
+{
+        winch = cshown = rshown = tb = 0;
+        v_size();
+        if (mx >= scrw) mx = scrw - 1;
+        if (my >= scrh) my = scrh - 1;
+        if (textscr) { textall(); return; }
+        v_frame();
+        menuall();
+        v_redraw();
+        cmdlines();
+        u_status();
+}
+
 /* the heart of it: asks prompt, and waits for text (ENTER or blank) or a point.
  * Text goes to ibuf. base: start of the rubber line */
 int getln(char *prompt, int flags, double *base, double *pt)
@@ -485,6 +501,7 @@ int getln(char *prompt, int flags, double *base, double *pt)
         ibuf[0] = 0;
         mbut = 0;
         for (;;) {
+                if (winch) { newsize(); ox = -1; }
                 k = nextkey();
                 if (!k && mbut) {
                         c = mbut;
@@ -560,6 +577,7 @@ pick:                           hidecur();
                         continue;
                 }
                 c = k & 255;
+                if (c == 20) { c = 0; k = 0x3B00; }     /* ^T is F1 */
                 if (!c) {
                         c = k >> 8 & 255;
                         switch (c) {

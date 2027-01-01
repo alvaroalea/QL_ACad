@@ -4,12 +4,13 @@
 [![Español](https://img.shields.io/badge/Language-Español-red)](README.md)
 
 Programa de dibujo para el **Sinclair QL**, en C con las partes críticas en ensamblador. El mismo
-programa funciona en dos sistemas:
+programa funciona en tres sistemas:
 
 - **QDOS**: `CAD_exe`.
 - **CP/M-68K**, con [QL_CPM68K](https://github.com/alvaroalea/QL_CPM68K): `CAD.68K`.
+- **Minix**, en una ventana de MGR, con [QL_MINIX](https://github.com/alvaroalea/QL_MINIX): `cad`.
 
-En los dos hace falta un QL con 640K de RAM o más.
+En QDOS y CP/M hace falta un QL con 640K de RAM o más. En Minix, de momento, se prueba con 1920K.
 
 Los comandos, sus preguntas y sus opciones son los de AutoCAD 10, en inglés. No es código de Autodesk
 ni tiene relación con esa empresa.
@@ -67,6 +68,25 @@ pide 768K. Para ahorrar, no se guarda una copia de la pantalla, y al volver del 
 Si al arrancar hay otro ratón que no sea el QIMI, se copia su
 controlador una vez: `PIP B:MOUSE.SYS=B:SER1MICR.MOU` (también `QIMSI`, `SER2MICR`,
 `SER1MSYS`, `SER2MSYS`).
+
+## Arrancar en Minix
+
+Dentro de una ventana de MGR:
+
+    cad              menú principal
+    cad columbia     abre columbia.dxf o, si no existe, columbia.dwg
+
+- **Ventana**: el CAD ocupa la que tenga, y se adapta cuando se cambia de tamaño o se vuelve a ver. El centro del
+  dibujo se conserva. Con menos de 200x80 puntos no se ve entero.
+- **Ratón**: el botón izquierdo es de MGR (menús y ventanas). En el CAD, el **derecho** marca un punto y **los dos a la
+  vez** son ENTER.
+- **Teclado**: el núcleo de Minix no da F1 a F5. Se usan `^T` (texto/dibujo), `^D` (coordenadas), `^G` (rejilla), `^O` (orto)
+  y `^B` (snap). Un cursor que se deja pulsado va más deprisa, sin SHIFT.
+- **Colores**: solo dos. Las capas se distinguen por el tipo de línea; el número de color se conserva.
+- **Ficheros**: con minúsculas. Los que no están en el directorio actual se buscan en `/usr/lib/cad`, donde están las
+  letras, las tramas, los dibujos y las hojas ISO.
+- **Memoria**: el programa ocupa 326K, y otros 384K son para la pila y el dibujo. Es fijo: se cambia al
+  compilar, con `CADHEAP`.
 
 ## Los dibujos del disco
 
@@ -225,7 +245,7 @@ tamaño, giro, ancho de pluma, número de plumas y escala (`1=50`, o `F` para qu
 respuestas valen para el siguiente PLOT, hasta salir del programa.
 
 - En QDOS el plotter va por SER2 (sin probar), y los ficheros acaban en `_plt`. Lo que sigue sobre
-  `LST:` es de CP/M.
+  `LST:` es de CP/M. En Minix va por `/dev/lp` (sin probar) y los ficheros acaban en `.plt`.
 - `LST:` es SER2 a 9600 baudios. Se cambia con `SERCFG` antes de arrancar el CAD. Si el
   plotter para la transmisión se le espera; `^C` cancela y levanta la pluma.
 - **Con el ratón serie en SER2** hay que plotear a fichero, o pasar `LST:` a SER1. Además, con un
@@ -291,9 +311,15 @@ si está en otro sitio, se dice con la variable `CPM68K`.
     make                        # build/cad.img, disco de CP/M para B:, y cadql.img, con el dibujo del QL
     make test-qdos              # pruebas de QDOS, en sQLux (../sQLux-mcp o SQLUX_DIR)
     make test                   # pruebas de CP/M, en qlemu (compila antes QL_CPM68K)
+    make minix                  # build/minix/usr, lo que va en /usr de Minix
+    make test-minix             # pruebas de Minix, en sQLux
     make CPM68K=~/otro/sitio
 
 `make test` necesita una ROM Minerva, en la variable `QLROM`.
+
+Para Minix no hace falta QL_CPM68K, pero sí [QL_MINIX](https://github.com/alvaroalea/QL_MINIX) ya compilado, en
+`../QL_MINIX` o en la variable `MINIX`, con su GCC. Su `ql/build_cad.sh` mete el CAD en la imagen. Las pruebas usan una
+copia de esa imagen (`ql/build/minix.win`, o la variable `WIN`).
 
 QL_CPM68K lleva una copia de este proyecto en `extras/cad` (`git subtree`). Allí se compila con
 `make cad`, que deja el disco en `build/cad/cad.img`. Los cambios se hacen aquí.
@@ -309,11 +335,13 @@ Cargar `CAD.68K` lleva unos 30 segundos.
 
 ## Fuentes
 
-- `src/cpm.c` y `src/cpm.s`, o `src/qdos.c` y `src/qdos.s`: todo lo que depende del sistema (arranque,
+- `src/cpm.c` y `src/cpm.s`, `src/qdos.c` y `src/qdos.s`, o `src/minix.c` y `src/minixrt.s`: todo lo que depende del sistema (arranque,
   memoria, teclado, nombres, ficheros y plotter). La interfaz está en `src/cad.h`. Se elige al compilar.
 - `gsxq/`: `GSX_rext`. Usa sin cambios `src/gsx.s`, el GSX del BIOS de QL_CPM68K, y las rutinas de
   ratón de QL_GEM y de QL_CPM68K. No tiene nada del CAD: otro programa puede usarlo como dice `gsxq/qdos.inc`.
   No están las funciones de entrada de GSX (28 a 31).
+- `src/minix.c` hace además de GSX: convierte sus funciones en órdenes de MGR. Es lo único que se compila con GCC, lo demás
+  va con c68, como en los otros dos sistemas. `src/minixrt.s` une los dos.
 - `src/view.c`: la vista y todo lo que va a la pantalla, siempre con GSX.
 - `src/cadasm.s`: transformación de puntos y recorte.
   `src/cadfp.s`: coma flotante IEEE de doble precisión. `fonts/font5x8.inc` es la letra 5x8 de

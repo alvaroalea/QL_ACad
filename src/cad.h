@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later
  * Copyright (C) 2026 Alvaro Alea
  *
- * cad.h - CAD, a 2D drawing program for CP/M-68K or QDOS, and GSX
+ * cad.h - CAD, a 2D drawing program for CP/M-68K or QDOS, and GSX, or Minix and MGR
  * int is 16 bits. No static functions with the same name: c68asm.py joins all. */
 
 typedef unsigned char uc;
@@ -127,8 +127,8 @@ extern int vmode, vhit, vclip, vn, vbuf[], mx, my, mbut;
 #define VM_WIN 2
 #define VM_EXT 3
 
-/* ---- the system: cpm.c and cpm.s, or qdos.c and qdos.s. All that is different in
- * CP/M and QDOS is there */
+/* ---- the system: cpm.c and cpm.s, qdos.c and qdos.s, or minix.c. All that is different in
+ * them is there */
 #define FNLEN 44                        /* a file name, with its drive and the 0 */
 extern char sys_os[];                   /* its name */
 extern int sys_dirw;                    /* width of a name in a list of files */
@@ -208,7 +208,7 @@ extern ENT *first(void), *more(ENT *e);
 
 /* view.c */
 extern void s_text(int x, int y, char *s, int n, int att);
-extern void v_font(int big), v_layout(void);
+extern void v_font(int big), v_layout(void), v_size(void);
 extern double vcx, vcy, vsc, vdir[3], vax[3], vay[3], lim[4];
 extern VM vm0;
 extern int dlok, fcol, vbad;
@@ -246,6 +246,7 @@ extern int osmode, aperture, pickbox;
 extern void u_puts(char *s), u_status(void), u_menu(char *page), u_graph(void), u_text(void);
 extern void u_init(void), u_more(void), u_fresh(void);
 extern int inmenu;
+extern int winch;              /* the window has changed (only minix.c): all has to be drawn again */
 extern int u_key(void);         /* a key is waiting that means cancel? */
 extern int getln(char *prompt, int flags, double *base, double *pt);
 #define I_STR 1         /* blanks are text */

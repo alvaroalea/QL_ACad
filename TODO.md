@@ -164,3 +164,17 @@ Hecho: `make qdos`. Las pruebas dan los mismos ficheros que en CP/M, con Minerva
 - [ ] Mientras se dibuja, lo que otro trabajo escriba en la pantalla se mezcla con el dibujo.
 - [ ] Que QL_GEM use `GSX_rext` para el ratón.
 - [ ] Con `MOUSE_QIMSI` y otro cartucho en el puerto ROM se leen sus bytes: comprobar que no mueve la cruz.
+
+## 7. Versión para Minix (MGR)
+
+Hecho: `make minix`. Las pruebas dan los mismos ficheros que en QDOS, con 1920K de RAM (`RAMTOP = 2048`).
+
+- [ ] Buscar la memoria mínima: bajar `RAMTOP` y `CADHEAP` (hoy 384K), y pedir la memoria según la que haya.
+- [ ] Velocidad: los scripts largos van entre 2 y 4 veces más lentos que en QDOS (`QL`, 725 s frente a 198, en sQLux con
+  `SPEED = 16`). Medir en qué se va: cada línea es un mensaje a MGR.
+- [ ] Más de dos colores, cuando MGR los tenga. Hoy el CAD de Minix dibuja todo en blanco.
+- [ ] Teclas F1 a F5 y SHIFT: el núcleo no las da.
+- [ ] `PLOT` por `/dev/lp`: sin probar (a fichero sí).
+- [ ] Ratón: MGR no avisa cuando se mueve, hay que preguntarle. Medir cuánto frena a los otros programas.
+- [ ] `test_minix.py` no repite todas las de CP/M (las mismas que faltan en QDOS), ni el cambio de tamaño de la
+  ventana, que se ha probado a mano.
