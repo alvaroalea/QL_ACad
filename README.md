@@ -19,7 +19,10 @@ ni tiene relación con esa empresa.
 <table>
 <tr>
 <td align="center"><img src="docs/img/columbia.png" width="384" alt="COLUMBIA, el orbitador visto desde arriba"><br><sub>COLUMBIA</sub></td>
-<td align="center"><img src="docs/img/house.png" width="384" alt="HOUSE, la planta de una casa"><br><sub>HOUSE</sub></td>
+<td align="center"><img src="docs/img/ql-zoom.png" width="384" alt="QL, las teclas y el logo de Sinclair en la vista isométrica"><br><sub>QL, zoom de la isométrica</sub></td>
+</tr>
+<tr>
+<td align="center" colspan="2"><img src="docs/img/house.png" width="384" alt="HOUSE, la planta de una casa"><br><sub>HOUSE</sub></td>
 </tr>
 </table>
 
